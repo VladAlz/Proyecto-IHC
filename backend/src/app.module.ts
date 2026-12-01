@@ -10,6 +10,7 @@ import { ScrumModule } from './scrum/scrum.module';
 import { AiModule } from './ai/ai.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { RedesignModule } from './redesign/redesign.module';
 import { buildDataSourceOptions } from './database/db-config';
 
 @Module({
@@ -23,6 +24,7 @@ import { buildDataSourceOptions } from './database/db-config';
     ComparisonModule,
     ScrumModule,
     AiModule,
+    RedesignModule,
     DatabaseModule,
     HealthModule,
   ],

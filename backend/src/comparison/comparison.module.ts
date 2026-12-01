@@ -9,5 +9,6 @@ import { UsabilityTest } from '../tests/entities/usability-test.entity';
   imports: [TypeOrmModule.forFeature([MatrixEvaluation, UsabilityTest])],
   controllers: [ComparisonController],
   providers: [ComparisonService],
+  exports: [ComparisonService],
 })
 export class ComparisonModule {}
