@@ -212,6 +212,7 @@ export interface AiFinding {
   pantalla: string;
   evidencia: string;
   frecuencia?: string;
+  origen_evidencia?: 'observado' | 'inferido_ihc';
 }
 
 export interface AiRecommendation {
@@ -404,3 +405,184 @@ export const VERSION_LABELS: Record<AppVersion, string> = {
   v1: 'v1 · Inicial',
   v2: 'v2 · Rediseño',
 };
+
+// ---------------- Evaluación de Interfaz y Rediseño IHC ----------------
+export type TargetType = 'html' | 'flow' | 'image';
+export type StylePreset = 'modern-clean' | 'high-contrast' | 'compact-pro';
+
+export type ImageOrientation = 'desktop-landscape' | 'mobile-portrait' | 'square' | 'unknown';
+
+export interface ImageAuditReport {
+  fileName?: string;
+  mimeType: string;
+  sizeBytes: number;
+  width?: number;
+  height?: number;
+  aspectRatio?: string;
+  orientation: ImageOrientation;
+  viewportHint: string;
+  strengths: DomAuditStrength[];
+  issues: unknown[];
+}
+
+export interface DomAuditStrength {
+  aspecto: string;
+  evidencia: string;
+  principio_ihc: string;
+}
+
+export interface DomAuditReport {
+  title?: string;
+  lang?: string;
+  hasViewport: boolean;
+  hasSkipLink: boolean;
+  landmarks: string[];
+  headings: { level: number; text: string }[];
+  stats: {
+    forms: number;
+    inputs: number;
+    inputsWithoutLabel: number;
+    buttons: number;
+    emptyButtons: number;
+    links: number;
+    vagueLinks: number;
+    images: number;
+    imagesWithoutAlt: number;
+    ariaLiveRegions: number;
+    inlineSmallTextCount: number;
+    outlineNoneCount: number;
+  };
+  extractedLabels: string[];
+  strengths: DomAuditStrength[];
+  issues: unknown[];
+}
+
+export interface IhcMatrixResult extends MatrixScores {
+  overall: number;
+  justificaciones: Record<MatrixCriterion, string>;
+}
+
+export type HeuristicStatus = 'cumple' | 'parcial' | 'falla';
+
+export interface HeuristicMatrixRow {
+  heuristica: string;
+  estado: HeuristicStatus;
+  puntaje: number;
+  observacion: string;
+}
+
+export interface ImprovementTask {
+  titulo: string;
+  fase: string;
+  tipo: string;
+  horas_estimadas: number;
+  prioridad: Priority;
+  heuristica: string;
+  hallazgo_idx?: number;
+}
+
+export interface InterfaceEvaluationResult {
+  resumen: string;
+  que_funciona: DomAuditStrength[];
+  hallazgos: AiFinding[];
+  matriz_ihc: IhcMatrixResult;
+  matriz_heuristica: HeuristicMatrixRow[];
+  recomendaciones: AiRecommendation[];
+  historias_usuario: AiUserStory[];
+  tareas_mejora: ImprovementTask[];
+}
+
+export interface AppliedChangeItem {
+  hallazgo: string;
+  cambio: string;
+  principio_ihc: string;
+  impacto: string;
+}
+
+export interface GeneratedUiPayload {
+  version: number;
+  summary: string;
+  stylePreset: StylePreset;
+  changesApplied: AppliedChangeItem[];
+  html: string;
+  provider: string;
+  model: string;
+  warnings: string[];
+  generatedAt: string;
+}
+
+export interface InterfaceEvaluation {
+  id: string;
+  title: string;
+  targetType: TargetType;
+  flowObjective: string;
+  userProfile?: string | null;
+  observations?: string | null;
+  sourceHtml?: string | null;
+  domAudit?: DomAuditReport | null;
+  sourceImage?: string | null;
+  imageAudit?: ImageAuditReport | null;
+  testTasks?: string[] | null;
+  evaluation: InterfaceEvaluationResult;
+  meta: {
+    provider: string;
+    model: string;
+    fallback: boolean;
+    durationMs: number;
+    warnings: string[];
+  };
+  generatedUi?: GeneratedUiPayload | null;
+  appliedFindingIds?: string[] | null;
+  appliedStoryIds?: string[] | null;
+  appliedTaskIds?: string[] | null;
+  appliedMatrixId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EvaluateInterfaceRequest {
+  title?: string;
+  targetType: TargetType;
+  sourceHtml?: string;
+  sourceImage?: string;
+  imageName?: string;
+  testTasks?: string[];
+  flowObjective: string;
+  userProfile?: string;
+  observations?: string;
+}
+
+export interface CreateFromFindingsRequest {
+  title: string;
+  flowObjective: string;
+  context?: string;
+  findingIds?: string[];
+  analysisId?: string;
+}
+
+export interface ApplyEvaluationRequest {
+  findingIndexes?: number[];
+  storyIndexes?: number[];
+  taskIndexes?: number[];
+  sprintId?: string;
+  assignee?: string;
+  saveMatrix?: boolean;
+  matrixVersion?: AppVersion;
+  matrixEvaluator?: string;
+}
+
+export interface ApplyEvaluationResponse {
+  evaluation: InterfaceEvaluation;
+  findings: UsabilityFinding[];
+  stories: UserStory[];
+  tasks: SprintTask[];
+  matrix: MatrixEvaluation | null;
+}
+
+export interface GenerateRedesignRequest {
+  findingIndexes?: number[];
+  recommendationIndexes?: number[];
+  stylePreset?: StylePreset;
+  customInstructions?: string;
+}
+

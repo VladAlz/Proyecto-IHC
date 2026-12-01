@@ -81,3 +81,30 @@ Rediseño visual (mismo contenido y funciones, más jerarquía y menos texto peq
 Todos los colores de acento tienen contraste ≥ 4.5:1 con texto blanco (WCAG 2.1 AA). Los estilos nuevos están en
 `src/styles/theme.css` y `src/styles/theme.ts`; para volver al estilo anterior basta con quitar el import de
 `theme.css` en `src/main.tsx` y revertir los tokens.
+
+## 6. Versión 1.2 — Evaluador de Interfaces IHC y Generador de Rediseño
+
+Se completó el ciclo integral de evaluación → registro de tareas/matrices → construcción de interfaz mejorada para cualquier entrada (sin limitarse a una URL o cuenta fija):
+
+1. **Nuevo módulo backend `backend/src/redesign/`**:
+   - **Inspección real de HTML (`dom-inspector.ts`)**: analiza etiquetas semánticas, `lang`, `viewport`, `skip-link`, `landmarks`, jerarquía de encabezados, `<label>` en formularios, botones vacíos, `alt` en imágenes, enlaces ambiguos, regiones `aria-live` y estilos de foco/tipografía.
+   - **Evaluación IHC (`redesign-engine.ts`)**: usa la cadena `Gemini → Groq → OpenRouter → motor heurístico local` para devolver qué funciona, qué falla, la matriz IHC (6 criterios), la matriz de las 10 heurísticas de Nielsen, historias de usuario y tareas concretas de mejora.
+   - **Persistencia integral (`POST /api/redesign/evaluations/:id/apply`)**: guarda en un solo flujo los hallazgos en `FindingsService`, historias y tareas concretas (`SprintTask`) en `ScrumService`, y la matriz resultante en `ComparisonService`.
+   - **Constructor de interfaz mejorada (`POST /api/redesign/evaluations/:id/generate-ui` y `PATCH /api/redesign/evaluations/:id/ui`)**: genera una interfaz HTML5 + CSS + JS autocontenida y accesible (WCAG 2.1 AA, Fitts ≥ 44 px, validación inline, `aria-live`, botón de inspección IHC y deshacer/limpiar) adaptada al objetivo y dominio evaluados.
+   - **Conexión con avances previos (`POST /api/redesign/from-existing`)**: permite enviar análisis del **Asistente IA** o hallazgos de **Hallazgos** directamente al estudio de rediseño.
+2. **Nuevo módulo frontend `Evaluar y Rediseñar` (`/redesign`)**:
+   - Accesible como 8ª pestaña (`Alt + 8`) con identidad visual propia en `src/styles/theme.ts`.
+   - Flujo guiado en 3 pasos (`InterfaceInputForm`, `InterfaceAuditView`, `InterfaceRedesignView`) con vista previa responsive (`Escritorio`, `768px`, `375px`), comparativa `Antes / Después`, editor de código HTML y exportación a Markdown/HTML.
+   - Enlaces directos desde **Asistente IA**, **Hallazgos** y **Antes / Después**.
+
+## 7. Versión 1.3 — Evaluación visual multimodal por imágenes / capturas de pantalla
+
+Se amplió el módulo `redesign` y los proveedores LLM para inspeccionar directamente **capturas de pantalla e imágenes** (`.png`, `.jpg`, `.jpeg`, `.webp`, hasta 5 MB):
+
+1. **Soporte multimodal en proveedores LLM (`backend/src/ai/providers/llm-providers.ts`)**:
+   - `GeminiProvider` adjunta la imagen en `inlineData` y `OpenAiCompatibleProvider` usa mensajes multimodales `image_url`, manteniendo intacta la cadena de respaldo hasta el motor heurístico local cuando no hay API key o el modelo no soporta visión.
+2. **Inspector y auditoría de imágenes (`backend/src/redesign/image-inspector.ts`)**:
+   - Valida formato/peso, lee dimensiones reales desde cabeceras PNG/JPEG/WebP, detecta orientación (móvil vertical vs escritorio horizontal) y alimenta la evaluación IHC visual (jerarquía visual, contraste WCAG, densidad de información, espaciado Gestalt, afordancia y tamaño de controles Fitts ≥ 44 px).
+3. **Interfaz de carga, tareas y comparativa visual**:
+   - `InterfaceInputForm` permite seleccionar archivo, arrastrar y soltar o pegar (`Ctrl+V`) capturas junto con objetivo y tareas de prueba opcionales (`testTasks`).
+   - `InterfaceAuditView` muestra miniatura + metadatos de la captura y `InterfaceRedesignView` compara **Antes (captura original)** vs **Después (prototipo HTML mejorado)**.

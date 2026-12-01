@@ -13,6 +13,12 @@ import type {
   MatrixEvaluation,
   MatrixScores,
   AppVersion,
+  ApplyEvaluationRequest,
+  ApplyEvaluationResponse,
+  CreateFromFindingsRequest,
+  EvaluateInterfaceRequest,
+  GenerateRedesignRequest,
+  InterfaceEvaluation,
   Paginated,
   PlanInput,
   PlanResults,
@@ -135,4 +141,17 @@ export const api = {
   listDaily: (sprintId?: string) => get<DailyLog[]>('/scrum/daily', sprintId ? { sprintId } : undefined),
   createDaily: (dto: DailyInput) => post<DailyLog>('/scrum/daily', dto),
   deleteDaily: (id: string) => del(`/scrum/daily/${id}`),
+
+  // Evaluación de interfaz y constructor de rediseño IHC
+  evaluateInterface: (req: EvaluateInterfaceRequest) => post<InterfaceEvaluation>('/redesign/evaluate', req, 90000),
+  createRedesignFromExisting: (req: CreateFromFindingsRequest) => post<InterfaceEvaluation>('/redesign/from-existing', req),
+  listInterfaceEvaluations: () => get<InterfaceEvaluation[]>('/redesign/evaluations'),
+  getInterfaceEvaluation: (id: string) => get<InterfaceEvaluation>(`/redesign/evaluations/${id}`),
+  deleteInterfaceEvaluation: (id: string) => del(`/redesign/evaluations/${id}`),
+  applyInterfaceEvaluation: (id: string, body: ApplyEvaluationRequest) =>
+    post<ApplyEvaluationResponse>(`/redesign/evaluations/${id}/apply`, body),
+  generateRedesignedUi: (id: string, body: GenerateRedesignRequest) =>
+    post<InterfaceEvaluation>(`/redesign/evaluations/${id}/generate-ui`, body, 90000),
+  updateRedesignedUi: (id: string, body: { html: string; summary?: string }) =>
+    patch<InterfaceEvaluation>(`/redesign/evaluations/${id}/ui`, body),
 };

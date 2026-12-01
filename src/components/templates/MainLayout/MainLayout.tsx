@@ -171,7 +171,7 @@ export const MainLayout: React.FC = () => {
             <strong>IHC 2026 · Grupo 4</strong> · Vladimir González · Santiago Mora · Pedro Acaro · Boris Vinces
           </span>
           <span>
-            Atajos: <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>7</kbd>
+            Atajos: <kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>8</kbd>
           </span>
         </div>
       </footer>

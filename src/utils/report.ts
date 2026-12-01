@@ -1,4 +1,4 @@
-import { AiAnalysis, AiAnalysisResult, SEVERITY_LABELS } from '../types';
+import { AiAnalysis, AiAnalysisResult, InterfaceEvaluation, MATRIX_CRITERIA, SEVERITY_LABELS } from '../types';
 
 const PROVIDER_LABEL: Record<string, string> = {
   gemini: 'Google Gemini',
@@ -87,5 +87,71 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
     const s = v === null || v === undefined ? '' : String(v);
     return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return '﻿' + rows.map((r) => r.map(esc).join(';')).join('\r\n');
+  return '\uFEFF' + rows.map((r) => r.map(esc).join(';')).join('\r\n');
+}
+
+export function interfaceEvaluationToMarkdown(ev: InterfaceEvaluation): string {
+  const r = ev.evaluation;
+  const lines: string[] = [];
+  lines.push(`# Evaluación y Rediseño IHC: ${ev.title}`, '');
+  lines.push(
+    `> Fecha: ${new Date(ev.createdAt).toLocaleString('es-EC')} · Modo: ${ev.targetType.toUpperCase()} · Motor: **${providerLabel(ev.meta.provider)}** (${ev.meta.model})`,
+    '',
+  );
+  if (ev.imageAudit) {
+    lines.push(
+      `**Captura evaluada:** ${ev.imageAudit.fileName || 'Imagen adjunta'} (${ev.imageAudit.viewportHint}, ${Math.round(ev.imageAudit.sizeBytes / 1024)} KB)`,
+      '',
+    );
+  }
+  lines.push(`**Objetivo / flujo evaluado:** ${ev.flowObjective}`, '');
+  if (ev.testTasks?.length) {
+    lines.push('**Tareas de prueba:**');
+    ev.testTasks.forEach((t, i) => lines.push(`${i + 1}. ${t}`));
+    lines.push('');
+  }
+  lines.push('## Resumen ejecutivo', '', r.resumen, '');
+
+  lines.push('## Qué funciona (Fortalezas IHC)', '');
+  r.que_funciona.forEach((s) => lines.push(`- **${s.aspecto}** (${s.principio_ihc}): ${s.evidencia}`));
+  lines.push('');
+
+  lines.push('## Qué falla (Hallazgos priorizados)', '');
+  r.hallazgos.forEach((h, i) => {
+    const origen = h.origen_evidencia === 'inferido_ihc' ? 'Inferido IHC' : 'Observado';
+    lines.push(
+      `${i + 1}. **[Sev. ${h.severidad} · ${SEVERITY_LABELS[h.severidad]}] [${origen}] ${h.titulo}** — _${h.categoria}_ (${h.heuristica}) en \`${h.pantalla}\`: ${h.descripcion}${h.evidencia ? ` (Evidencia: ${h.evidencia})` : ''}`,
+    );
+  });
+  lines.push('');
+
+  lines.push(`## Matriz de Criterios IHC (Promedio: ${r.matriz_ihc.overall}/5)`, '');
+  lines.push('| Criterio | Puntaje (1-5) | Justificación |', '|---|---|---|');
+  MATRIX_CRITERIA.forEach((c) => {
+    lines.push(`| ${c.label} | ${r.matriz_ihc[c.key]}/5 | ${r.matriz_ihc.justificaciones[c.key] || ''} |`);
+  });
+  lines.push('');
+
+  lines.push('## Matriz de las 10 Heurísticas de Nielsen', '');
+  lines.push('| Heurística | Estado | Puntaje | Observación |', '|---|---|---|---|');
+  r.matriz_heuristica.forEach((row) => {
+    lines.push(`| ${row.heuristica} | ${row.estado.toUpperCase()} | ${row.puntaje}/5 | ${row.observacion} |`);
+  });
+  lines.push('');
+
+  lines.push('## Tareas de mejora sugeridas', '');
+  r.tareas_mejora.forEach((t) => {
+    lines.push(`- [ ] **[${t.prioridad} · ${t.fase}]** ${t.titulo} (${t.horas_estimadas} h · ${t.heuristica})`);
+  });
+  lines.push('');
+
+  if (ev.generatedUi) {
+    lines.push(`## Interfaz mejorada generada (v${ev.generatedUi.version})`, '');
+    lines.push(ev.generatedUi.summary, '');
+    ev.generatedUi.changesApplied.forEach((c) => {
+      lines.push(`- **${c.hallazgo}** → ${c.cambio} _(${c.principio_ihc} · ${c.impacto})_`);
+    });
+    lines.push('');
+  }
+  return lines.join('\n');
 }

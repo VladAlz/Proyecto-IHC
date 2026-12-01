@@ -8,6 +8,7 @@ import { AiAnalysis } from './entities/ai-analysis.entity';
 import { FindingsService } from '../findings/findings.service';
 import { ScrumService } from '../scrum/scrum.service';
 import { AiAnalysisInput } from './ai.types';
+import { GeminiProvider, OpenAiCompatibleProvider } from './providers/llm-providers';
 
 const VALID_LLM_JSON = {
   resumen: 'Dos de tres participantes fallaron al exportar.',
@@ -147,7 +148,7 @@ describe('AiService', () => {
       fetchMock.mockReturnValueOnce(geminiResponse(VALID_LLM_JSON));
       await service.runAnalysis(SAMPLE_INPUT);
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toContain('gemini-2.5-flash:generateContent');
+      expect(url).toContain('gemini-3.5-flash-lite:generateContent');
       expect(init.headers['x-goog-api-key']).toBe('test-key');
       expect(init.body).toContain('Localizar botón de exportación');
       expect(init.body).toContain('responseMimeType');
@@ -288,6 +289,57 @@ describe('AiService', () => {
         expect.objectContaining({ findingId: 'f0', source: 'hallazgo', acceptanceCriteria: expect.stringContaining('- a') }),
       );
       expect(res.stories).toHaveLength(1);
+    });
+  });
+
+  describe('proveedores LLM multimodales', () => {
+    it('GeminiProvider adjunta inlineData y OpenAiCompatibleProvider adjunta image_url cuando hay imágenes', async () => {
+      fetchMock
+        .mockReturnValueOnce(Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] })) }))
+        .mockReturnValueOnce(openAiResponse('{"ok":true}'));
+
+      const gemini = new GeminiProvider('g-key', 'gemini-2.5-flash', 5000);
+      await gemini.complete({
+        system: 'sys',
+        user: 'analiza',
+        images: [{ mimeType: 'image/png', dataBase64: 'AAAA' }],
+      });
+      const [, gInit] = fetchMock.mock.calls[0];
+      const gBody = JSON.parse(gInit.body);
+      expect(gBody.contents[0].parts[1]).toEqual({ inlineData: { mimeType: 'image/png', data: 'AAAA' } });
+
+      const groq = new OpenAiCompatibleProvider('groq', 'https://api.groq.com/openai/v1', 'q-key', 'llama-vision', 5000);
+      await groq.complete({
+        system: 'sys',
+        user: 'analiza',
+        images: [{ mimeType: 'image/webp', dataBase64: 'BBBB' }],
+      });
+      const [, qInit] = fetchMock.mock.calls[1];
+      const qBody = JSON.parse(qInit.body);
+      expect(qBody.messages[1].content).toEqual([
+        { type: 'text', text: 'analiza' },
+        { type: 'image_url', image_url: { url: 'data:image/webp;base64,BBBB' } },
+      ]);
+    });
+
+    it('enruta claves AQ. a Google AI Studio por defecto, a Vertex solo con useVertexAi=true y sanitiza claves en errores', async () => {
+      fetchMock
+        .mockReturnValueOnce(Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] })) }))
+        .mockReturnValueOnce(Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] })) }))
+        .mockReturnValueOnce(Promise.resolve({ ok: false, status: 403, text: () => Promise.resolve('Invalid key AQ.SecretToken1234567890') }));
+
+      const studioGemini = new GeminiProvider('AQ.DummyTestKey123456', 'gemini-3.5-flash-lite', 5000);
+      await studioGemini.complete({ system: 'sys', user: 'hola' });
+      const [studioUrl, studioInit] = fetchMock.mock.calls[0];
+      expect(studioUrl).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+      expect(studioInit.headers['x-goog-api-key']).toBe('AQ.DummyTestKey123456');
+
+      const vertexGemini = new GeminiProvider('AQ.DummyTestKey123456', 'gemini-3.5-flash-lite', 5000, true);
+      await vertexGemini.complete({ system: 'sys', user: 'hola' });
+      const [vertexUrl] = fetchMock.mock.calls[1];
+      expect(vertexUrl).toBe('https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-3.5-flash-lite:generateContent');
+
+      await expect(studioGemini.complete({ system: 'sys', user: 'hola' })).rejects.toThrow('[REDACTED_KEY]');
     });
   });
 });

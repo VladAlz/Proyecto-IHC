@@ -4,7 +4,7 @@
  * para que el usuario reconozca dónde está sin leer (Nielsen #6).
  * Todos los acentos tienen contraste ≥ 4.5:1 con texto blanco (WCAG 2.1 AA).
  */
-export type ModuleId = 'dashboard' | 'plans' | 'register' | 'findings' | 'ai' | 'scrum' | 'comparison';
+export type ModuleId = 'dashboard' | 'plans' | 'register' | 'findings' | 'ai' | 'scrum' | 'comparison' | 'redesign';
 
 export interface ModuleTheme {
   accent: string; // color sólido (fondos de pestaña activa, iconos)
@@ -20,6 +20,7 @@ export const MODULE_THEME: Record<ModuleId, ModuleTheme> = {
   ai: { accent: '#7c3aed', soft: '#f5f3ff', ring: '#ddd6fe' },
   scrum: { accent: '#be185d', soft: '#fdf2f8', ring: '#fbcfe8' },
   comparison: { accent: '#4338ca', soft: '#eef2ff', ring: '#c7d2fe' },
+  redesign: { accent: '#0e7490', soft: '#ecfeff', ring: '#a5f3fc' },
 };
 
 /** Acentos para las 4 tarjetas KPI (identidad por pilar ISO 9241-11) */

@@ -11,6 +11,7 @@ import { DailyLog } from '../scrum/entities/daily-log.entity';
 import { TeamMember } from '../scrum/entities/team-member.entity';
 import { AiAnalysis } from '../ai/entities/ai-analysis.entity';
 import { MatrixEvaluation } from '../comparison/entities/matrix-evaluation.entity';
+import { InterfaceEvaluation } from '../redesign/entities/interface-evaluation.entity';
 
 export const ENTITIES = [
   UsabilityTest,
@@ -23,6 +24,7 @@ export const ENTITIES = [
   TeamMember,
   AiAnalysis,
   MatrixEvaluation,
+  InterfaceEvaluation,
 ];
 
 /**

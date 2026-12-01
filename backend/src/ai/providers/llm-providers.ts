@@ -5,10 +5,16 @@
  *  - groq:       Groq Cloud, API compatible con OpenAI (gpt-oss-120b). Respaldo muy rápido.
  *  - openrouter: OpenRouter, modelos ":free". Respaldo adicional.
  */
+export interface LlmImageInput {
+  mimeType: string;
+  dataBase64: string;
+}
+
 export interface LlmRequest {
   system: string;
   user: string;
   temperature?: number;
+  images?: LlmImageInput[];
 }
 
 export interface LlmProvider {
@@ -25,6 +31,13 @@ export class LlmProviderError extends Error {
   ) {
     super(message);
   }
+}
+
+export function sanitizeErrorText(text: string): string {
+  return text
+    .replace(/AIza[A-Za-z0-9_-]{10,}/g, '[REDACTED_KEY]')
+    .replace(/AQ\.[A-Za-z0-9._-]{10,}/g, '[REDACTED_KEY]')
+    .replace(/([?&]key=)[^&\s"']+/gi, '$1[REDACTED_KEY]');
 }
 
 async function fetchJson(
@@ -47,7 +60,7 @@ async function fetchJson(
         /* cuerpo no JSON */
       }
       const hint = res.status === 429 ? ' (límite de la capa gratuita alcanzado)' : '';
-      throw new LlmProviderError(`HTTP ${res.status}${hint}: ${detail}`, provider, res.status);
+      throw new LlmProviderError(`HTTP ${res.status}${hint}: ${sanitizeErrorText(String(detail))}`, provider, res.status);
     }
     return text ? JSON.parse(text) : {};
   } catch (err) {
@@ -55,7 +68,7 @@ async function fetchJson(
     if ((err as Error).name === 'AbortError') {
       throw new LlmProviderError(`Tiempo de espera agotado (${timeoutMs} ms)`, provider);
     }
-    throw new LlmProviderError(`Error de red: ${(err as Error).message}`, provider);
+    throw new LlmProviderError(`Error de red: ${sanitizeErrorText((err as Error).message)}`, provider);
   } finally {
     clearTimeout(timer);
   }
@@ -68,10 +81,19 @@ export class GeminiProvider implements LlmProvider {
     private readonly apiKey: string,
     readonly model: string,
     private readonly timeoutMs: number,
+    private readonly useVertexAi = false,
   ) {}
 
+  buildEndpoint(): string {
+    const encodedModel = encodeURIComponent(this.model);
+    if (this.useVertexAi) {
+      return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent`;
+    }
+    return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
+  }
+
   async complete(req: LlmRequest): Promise<string> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
+    const url = this.buildEndpoint();
     const data = await fetchJson(
       this.name,
       url,
@@ -80,7 +102,17 @@ export class GeminiProvider implements LlmProvider {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: req.system }] },
-          contents: [{ role: 'user', parts: [{ text: req.user }] }],
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: req.user },
+                ...(req.images || []).map((img) => ({
+                  inlineData: { mimeType: img.mimeType, data: img.dataBase64 },
+                })),
+              ],
+            },
+          ],
           generationConfig: {
             temperature: req.temperature ?? 0.3,
             responseMimeType: 'application/json',
@@ -127,7 +159,18 @@ export class OpenAiCompatibleProvider implements LlmProvider {
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: req.system },
-            { role: 'user', content: req.user },
+            {
+              role: 'user',
+              content: req.images?.length
+                ? [
+                    { type: 'text', text: req.user },
+                    ...req.images.map((img) => ({
+                      type: 'image_url',
+                      image_url: { url: `data:${img.mimeType};base64,${img.dataBase64}` },
+                    })),
+                  ]
+                : req.user,
+            },
           ],
         }),
       },
@@ -144,18 +187,21 @@ export interface ProviderEnv {
 }
 
 export const DEFAULT_MODELS: Record<string, string> = {
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.5-flash-lite',
   groq: 'openai/gpt-oss-120b',
   openrouter: 'google/gemma-4-31b-it:free',
 };
 
 /** Crea un proveedor si su API key está configurada; devuelve null en caso contrario */
 export function createProvider(name: string, env: ProviderEnv): LlmProvider | null {
-  const timeout = parseInt(env.get('AI_TIMEOUT_MS') || '30000', 10);
+  const timeout = parseInt(env.get('AI_TIMEOUT_MS') || '45000', 10);
   switch (name) {
     case 'gemini': {
       const key = env.get('GEMINI_API_KEY')?.trim();
-      return key ? new GeminiProvider(key, env.get('GEMINI_MODEL')?.trim() || DEFAULT_MODELS.gemini, timeout) : null;
+      const useVertex = (env.get('GEMINI_USE_VERTEX') || '').trim().toLowerCase() === 'true';
+      return key
+        ? new GeminiProvider(key, env.get('GEMINI_MODEL')?.trim() || DEFAULT_MODELS.gemini, timeout, useVertex)
+        : null;
     }
     case 'groq': {
       const key = env.get('GROQ_API_KEY')?.trim();

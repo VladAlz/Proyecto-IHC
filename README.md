@@ -59,6 +59,7 @@ Detalles y justificación de la elección: [`docs/IA_GRATUITA.md`](docs/IA_GRATU
 | **Asistente IA** | 3. IA para análisis UX | Entradas: sesiones, plan completo y/o texto libre. Salidas: **resumen, hallazgos clasificados por categoría y severidad, recomendaciones por pantalla e historias de usuario** editables. Envío al backlog, historial, exportación **Markdown** y **PDF** | HU-04, HU-05, HU-12 |
 | **SCRUM** | 5. Planificación ágil | **Product Backlog** (Business Value, Story Points, Cociente de decisión), **Sprint Planning** (capacidad, horas estimadas vs reales, TNP, export CSV en formato de la matriz), **Tablero Kanban**, **Daily**, **Review y Retro**, **Equipo** | HU-06, HU-07, HU-08 |
 | **Antes / Después** | 4. Rediseño y evidencia | Métricas v1 vs v2, desempeño por tarea, **matriz de usability test** (claridad, aprendizaje, eficiencia, eficacia, prevención de errores, satisfacción) y slider de evidencia visual | HU-03 |
+| **Evaluar y Rediseñar** | 3/4. Inspección y rediseño IHC | Evalúa capturas de pantalla (PNG/JPG/WebP con visión multimodal), código HTML o flujos (qué funciona, qué falla, matriz IHC y 10 heurísticas de Nielsen), guarda hallazgos/tareas/matriz en el proyecto y **construye la interfaz mejorada** con vista previa responsive y comparativa antes/después | HU-03, HU-04 |
 
 **Trazabilidad UX → SCRUM** (requisito del documento): un hallazgo se convierte en historia (estado *En backlog*),
 la historia se planifica con tareas en un sprint y, cuando todas sus tareas están *Terminado*, la historia pasa a
