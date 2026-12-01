@@ -8,6 +8,7 @@ import {
   SearchCheck,
   Sparkles,
   SplitSquareVertical,
+  Wand2,
 } from 'lucide-react';
 import { tokens } from '../../../styles/tokens';
 import { MODULE_THEME, ModuleId } from '../../../styles/theme';
@@ -33,6 +34,7 @@ export const TABS: TabItem[] = [
   { id: 'ai', path: '/ai-assistant', label: 'Asistente IA', icon: <Sparkles size={18} />, shortcut: '5' },
   { id: 'scrum', path: '/scrum', label: 'SCRUM', icon: <KanbanSquare size={18} />, shortcut: '6' },
   { id: 'comparison', path: '/comparison', label: 'Antes / Después', icon: <SplitSquareVertical size={18} />, shortcut: '7' },
+  { id: 'redesign', path: '/redesign', label: 'Evaluar y Rediseñar', icon: <Wand2 size={18} />, shortcut: '8' },
 ];
 
 /**

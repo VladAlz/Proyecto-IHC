@@ -24,6 +24,7 @@ export const keys = {
   sprintSummary: (id: string) => ['scrum', 'sprints', id, 'summary'] as const,
   tasks: (sprintId?: string) => ['scrum', 'tasks', sprintId ?? 'all'] as const,
   daily: (sprintId?: string) => ['scrum', 'daily', sprintId ?? 'all'] as const,
+  interfaceEvaluations: ['redesign', 'evaluations'] as const,
 };
 
 export const useTests = (filters: { appVersion?: AppVersion; taskResult?: string; planId?: string } = {}) =>
@@ -49,6 +50,8 @@ export const useTasks = (sprintId?: string) =>
   useQuery({ queryKey: keys.tasks(sprintId), queryFn: () => api.listTasks(sprintId), enabled: Boolean(sprintId) });
 export const useDaily = (sprintId?: string) =>
   useQuery({ queryKey: keys.daily(sprintId), queryFn: () => api.listDaily(sprintId), enabled: Boolean(sprintId) });
+export const useInterfaceEvaluations = () =>
+  useQuery({ queryKey: keys.interfaceEvaluations, queryFn: api.listInterfaceEvaluations });
 
 /**
  * Mutación genérica con feedback:

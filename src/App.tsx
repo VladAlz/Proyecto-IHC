@@ -10,6 +10,7 @@ import { FindingsPage } from './pages/Findings';
 import { AiAssistantPage } from './pages/AiAssistant';
 import { ScrumPage } from './pages/Scrum';
 import { ComparisonPage } from './pages/Comparison';
+import { RedesignStudioPage } from './pages/RedesignStudio';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +32,7 @@ export const App: React.FC = () => (
             <Route path="ai-assistant" element={<AiAssistantPage />} />
             <Route path="scrum" element={<ScrumPage />} />
             <Route path="comparison" element={<ComparisonPage />} />
+            <Route path="redesign" element={<RedesignStudioPage />} />
             {/* Rutas del Sprint 1 */}
             <Route path="redesign-evidence" element={<Navigate to="/comparison" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
