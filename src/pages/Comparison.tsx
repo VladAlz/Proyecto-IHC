@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, FileSpreadsheet, Minus, Save, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowDownRight, ArrowUpRight, FileSpreadsheet, Minus, Save, Trash2, Wand2 } from 'lucide-react';
 import { Button } from '../components/atoms/Button/Button';
 import { Badge } from '../components/atoms/Badge/Badge';
 import { PairBarList } from '../components/molecules/BarList/BarList';
 import { ErrorState, LoadingState, PageHeader } from '../components/molecules/PageState/PageState';
 import { RedesignEvidence } from '../components/organisms/RedesignEvidence/RedesignEvidence';
-import { keys, useApiMutation, useComparison, useMatrix } from '../hooks/useApi';
+import { keys, useApiMutation, useComparison, useInterfaceEvaluations, useMatrix } from '../hooks/useApi';
 import { api } from '../services/api';
 import { downloadText, toCsv } from '../utils/report';
 import { AppVersion, MATRIX_CRITERIA, MatrixScores } from '../types';
@@ -62,8 +63,10 @@ const EMPTY_SCORES: MatrixScores = { clarity: 3, learnability: 3, efficiency: 3,
  * (claridad, aprendizaje, eficiencia, eficacia, prevención de errores y satisfacción) y evidencia visual del rediseño.
  */
 export const ComparisonPage: React.FC = () => {
+  const navigate = useNavigate();
   const comparison = useComparison();
   const matrix = useMatrix();
+  const interfaceEvals = useInterfaceEvaluations();
   const [form, setForm] = useState<{ appVersion: AppVersion; evaluator: string; notes: string } & MatrixScores>({
     appVersion: 'v2',
     evaluator: '',
@@ -282,6 +285,53 @@ export const ComparisonPage: React.FC = () => {
       </section>
 
       <RedesignEvidence />
+
+      {(interfaceEvals.data ?? []).filter((e) => e.generatedUi).length > 0 && (
+        <section className="card stack" aria-labelledby="gen-prototypes-title">
+          <div className="row-between">
+            <div>
+              <h2 id="gen-prototypes-title" className="card-title">
+                <Wand2 size={18} aria-hidden="true" /> Prototipos generados con IA
+              </h2>
+              <p className="card-subtitle">Interfaces reconstruidas desde el módulo Evaluar y Rediseñar.</p>
+            </div>
+          </div>
+          <div className="grid grid-3">
+            {(interfaceEvals.data ?? [])
+              .filter((e) => e.generatedUi)
+              .map((ev) => (
+                <article key={ev.id} className="card stack-sm" style={{ background: '#f8fafc' }}>
+                  <div className="row-between">
+                    <strong className="small">{ev.title}</strong>
+                    <div className="row" style={{ gap: 6 }}>
+                      <Badge size="sm" variant="default">
+                        {ev.targetType === 'image' ? 'Captura' : ev.targetType.toUpperCase()}
+                      </Badge>
+                      <Badge variant="success">v{ev.generatedUi!.version}</Badge>
+                    </div>
+                  </div>
+                  {ev.sourceImage && (
+                    <img
+                      src={ev.sourceImage}
+                      alt={`Captura original de ${ev.title}`}
+                      style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }}
+                    />
+                  )}
+                  <p className="muted" style={{ fontSize: 13 }}>
+                    {ev.generatedUi!.summary}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate('/redesign', { state: { evaluationId: ev.id } })}
+                  >
+                    Inspeccionar prototipo
+                  </Button>
+                </article>
+              ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

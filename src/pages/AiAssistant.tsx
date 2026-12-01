@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Copy, FileDown, History, Printer, Save, Send, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, Copy, FileDown, History, Printer, Save, Send, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { Button } from '../components/atoms/Button/Button';
 import { Badge } from '../components/atoms/Badge/Badge';
 import { Spinner } from '../components/atoms/Spinner/Spinner';
@@ -169,6 +169,16 @@ export const AiAssistantPage: React.FC = () => {
     },
   );
   const removeAnalysis = useApiMutation((id: string) => api.deleteAnalysis(id), { invalidate: [keys.analyses], success: 'Análisis eliminado del historial' });
+  const toRedesign = useApiMutation(
+    () =>
+      api.createRedesignFromExisting({
+        title: title || analysis!.title,
+        flowObjective: context.trim() || `Mejorar la interfaz según el análisis "${title || analysis!.title}"`,
+        context: draft?.resumen,
+        analysisId: analysis!.id,
+      }),
+    { invalidate: [keys.interfaceEvaluations] },
+  );
 
   useEffect(() => {
     if (!analyze.isPending) return;
@@ -489,6 +499,18 @@ export const AiAssistantPage: React.FC = () => {
               </Button>
               <Button variant="secondary" leftIcon={<Printer size={16} />} onClick={() => window.print()} title="Abre el diálogo de impresión: elige «Guardar como PDF»">
                 Exportar PDF
+              </Button>
+              <Button
+                variant="secondary"
+                leftIcon={<Wand2 size={16} />}
+                isLoading={toRedesign.isPending}
+                onClick={() =>
+                  toRedesign.mutate(undefined, {
+                    onSuccess: (ev) => navigate('/redesign', { state: { evaluationId: ev.id } }),
+                  })
+                }
+              >
+                Construir interfaz mejorada
               </Button>
             </div>
             {appliedId === analysis.id && (

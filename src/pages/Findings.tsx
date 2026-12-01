@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ListPlus, Pencil, Plus, Trash2, Wand2 } from 'lucide-react';
 import { Button } from '../components/atoms/Button/Button';
 import { Badge } from '../components/atoms/Badge/Badge';
 import { Modal } from '../components/molecules/Modal/Modal';
@@ -148,6 +148,15 @@ export const FindingsPage: React.FC = () => {
       }),
     { invalidate: SCRUM_DEPENDENTS, success: (s) => `Historia ${s.code} creada en el Product Backlog (puedes refinarla en SCRUM)` },
   );
+  const toRedesign = useApiMutation(
+    (findingIds: string[]) =>
+      api.createRedesignFromExisting({
+        title: 'Rediseño desde matriz de hallazgos',
+        flowObjective: 'Corregir los hallazgos prioritarios detectados en la interfaz evaluada',
+        findingIds,
+      }),
+    { invalidate: [keys.interfaceEvaluations] },
+  );
 
   const rows = useMemo(
     () =>
@@ -175,15 +184,32 @@ export const FindingsPage: React.FC = () => {
         title="Hallazgos y mejoras"
         description="Problemas priorizados por severidad, listos para el backlog."
         actions={
-          <Button
-            leftIcon={<Plus size={16} />}
-            onClick={() => {
-              setErrors({});
-              setEditing({ value: { ...EMPTY } });
-            }}
-          >
-            Nuevo hallazgo
-          </Button>
+          <div className="row">
+            {rows.length > 0 && (
+              <Button
+                variant="secondary"
+                leftIcon={<Wand2 size={16} />}
+                isLoading={toRedesign.isPending}
+                onClick={() =>
+                  toRedesign.mutate(
+                    rows.slice(0, 8).map((r) => r.id),
+                    { onSuccess: (ev) => navigate('/redesign', { state: { evaluationId: ev.id } }) },
+                  )
+                }
+              >
+                Rediseñar con IA
+              </Button>
+            )}
+            <Button
+              leftIcon={<Plus size={16} />}
+              onClick={() => {
+                setErrors({});
+                setEditing({ value: { ...EMPTY } });
+              }}
+            >
+              Nuevo hallazgo
+            </Button>
+          </div>
         }
       />
 
