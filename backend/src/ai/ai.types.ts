@@ -16,6 +16,7 @@ export interface AiFinding {
   pantalla: string;
   evidencia: string;
   frecuencia?: string;
+  origen_evidencia?: 'observado' | 'inferido_ihc';
 }
 
 export interface AiRecommendation {
