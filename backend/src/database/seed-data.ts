@@ -43,7 +43,7 @@ export const SEED_FINDINGS = [
 export const SEED_MEMBERS = [
   { name: 'Vladimir González', role: 'Líder de proyecto · Scrum Master · QA', hoursPerDay: 2 },
   { name: 'Santiago Mora', role: 'Diseñador UX/UI · Tester de usabilidad', hoursPerDay: 2 },
-  { name: 'Pedro Acaro', role: 'Desarrollador Backend · IA', hoursPerDay: 2 },
+  { name: 'Sebastián Acaro', role: 'Desarrollador Backend · IA', hoursPerDay: 2 },
   { name: 'Boris Vinces', role: 'Desarrollador Frontend', hoursPerDay: 2 },
 ];
 
@@ -94,14 +94,14 @@ export const SEED_STORIES = [
 export const SEED_TASKS = [
   // Sprint 1 (cerrado) - según el documento Sprint1_IHC
   { sprint: 1, story: 'HU-09', assignee: 'Santiago Mora', phase: 'Diseño', type: 'Nuevo', title: 'Wireframes y prototipo de alta fidelidad en Figma', estimatedHours: 6, status: 'terminado' },
-  { sprint: 1, story: 'HU-01', assignee: 'Pedro Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'Backend NestJS + TypeORM: entidades usability_tests y usability_findings', estimatedHours: 8, status: 'terminado' },
+  { sprint: 1, story: 'HU-01', assignee: 'Sebastián Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'Backend NestJS + TypeORM: entidades usability_tests y usability_findings', estimatedHours: 8, status: 'terminado' },
   { sprint: 1, story: 'HU-01', assignee: 'Boris Vinces', phase: 'Desarrollo', type: 'Nuevo', title: 'Frontend Atomic Design: formulario de registro en 4 bloques', estimatedHours: 8, status: 'terminado' },
   { sprint: 1, story: 'HU-09', assignee: 'Vladimir González', phase: 'Pruebas', type: 'Nuevo', title: 'Auditoría Lighthouse y WAVE del dashboard', estimatedHours: 3, status: 'terminado' },
   { sprint: 1, story: null, assignee: 'Vladimir González', phase: 'Documentación', type: 'Nuevo', title: 'Documento Sprint 1 e integración de ramas', estimatedHours: 4, status: 'terminado' },
   // Sprint 2 (activo)
-  { sprint: 2, story: 'HU-06', assignee: 'Pedro Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'API SCRUM: historias, sprints, tareas y daily', estimatedHours: 6, status: 'en_revision' },
+  { sprint: 2, story: 'HU-06', assignee: 'Sebastián Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'API SCRUM: historias, sprints, tareas y daily', estimatedHours: 6, status: 'en_revision' },
   { sprint: 2, story: 'HU-07', assignee: 'Boris Vinces', phase: 'Desarrollo', type: 'Nuevo', title: 'Sprint Board tipo Kanban con cambio de estado', estimatedHours: 6, status: 'en_progreso' },
-  { sprint: 2, story: 'HU-04', assignee: 'Pedro Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'Integrar Gemini/Groq con prompt JSON estricto y fallback local', estimatedHours: 8, status: 'en_progreso' },
+  { sprint: 2, story: 'HU-04', assignee: 'Sebastián Acaro', phase: 'Desarrollo', type: 'Nuevo', title: 'Integrar Gemini/Groq con prompt JSON estricto y fallback local', estimatedHours: 8, status: 'en_progreso' },
   { sprint: 2, story: 'HU-02', assignee: 'Boris Vinces', phase: 'Desarrollo', type: 'Mejora', title: 'Filtros por versión y fechas + distribución de hallazgos', estimatedHours: 4, status: 'pendiente' },
   { sprint: 2, story: 'HU-04', assignee: 'Santiago Mora', phase: 'Diseño', type: 'Nuevo', title: 'Mockups Hi-Fi del Asistente IA (reposo, carga, resultado)', estimatedHours: 4, status: 'terminado' },
   { sprint: 2, story: null, assignee: 'Vladimir González', phase: 'Pruebas', type: 'Nuevo', title: 'Revisar PRs a develop y actualizar matriz de planificación', estimatedHours: 3, status: 'en_progreso' },

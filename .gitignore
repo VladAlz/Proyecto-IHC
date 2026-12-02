@@ -24,6 +24,7 @@ dist-ssr
 *.sqlite
 *.sqlite3
 *.db
+!backend/data/demo-snapshot.sqlite
 
 # Secrets and keys
 *.pem

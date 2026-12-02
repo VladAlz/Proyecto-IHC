@@ -1,7 +1,7 @@
 # Usability Test Dashboard — Asistente IA para Pruebas de Usabilidad (IHC AI 1.0)
 
 > **Asignatura:** Interacción Humano-Computador (IHC) · UTA · Docente: Ing. José Caiza, Mg.
-> **Grupo 4:** Vladimir González (Líder · Scrum Master · QA) · Santiago Mora (UX/UI · Tester) · Pedro Acaro (Backend · IA) · Boris Vinces (Frontend)
+> **Grupo 4:** Vladimir González (Líder · Scrum Master · QA) · Santiago Mora (UX/UI · Tester) · Sebastián Acaro (Backend · IA) · Boris Vinces (Frontend)
 
 > **v1.1:** rediseño visual con color por módulo y mayor contraste (ver `docs/CAMBIOS_Y_DECISIONES.md`, sección 5).
 
@@ -32,8 +32,13 @@ npm run dev
 - Frontend: http://localhost:5173
 - API REST: http://localhost:3000/api · Swagger: http://localhost:3000/api/docs
 
-La primera vez se siembran los datos del Sprint 1 (10 sesiones v1, 7 hallazgos, backlog HU-01…HU-12, 4 sprints,
-equipo y un plan de prueba). El botón **Restaurar datos** de la cabecera vuelve a ese estado.
+La primera vez que ejecutas `npm run dev` en otra PC, el backend copia automáticamente el snapshot portable
+`backend/data/demo-snapshot.sqlite` hacia `backend/data/usability.sqlite`, dejando listas las **11 revisiones de
+IA AutoSolución**, **11 prototipos mejorados**, **54 hallazgos resueltos**, **SCRUM al 100 %** y **11 matrices IHC**
+sin necesitar API key para consultar o presentar lo guardado. Si no existiera snapshot, se siembran los datos iniciales
+del Sprint 1; el botón **Restaurar datos** de la cabecera vuelve a esa semilla base.
+
+> Consulta el resumen consolidado de la auditoría en [`docs/REPORTE_INTEGRAL_IHC_AUTOSOLUCION.md`](docs/REPORTE_INTEGRAL_IHC_AUTOSOLUCION.md).
 
 ### Activar la IA (gratis, opcional)
 
