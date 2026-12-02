@@ -1,5 +1,5 @@
-import { join } from 'path';
-import { mkdirSync } from 'fs';
+import { dirname, join } from 'path';
+import { copyFileSync, existsSync, mkdirSync } from 'fs';
 import { DataSourceOptions } from 'typeorm';
 import { UsabilityTest } from '../tests/entities/usability-test.entity';
 import { UsabilityFinding } from '../findings/entities/usability-finding.entity';
@@ -49,7 +49,12 @@ export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): Da
   }
 
   const location = env.DB_FILE || join(process.cwd(), 'data', 'usability.sqlite');
-  mkdirSync(join(location, '..'), { recursive: true });
+  const dir = dirname(location);
+  mkdirSync(dir, { recursive: true });
+  const snapshotPath = env.DB_SNAPSHOT_FILE || join(dir, 'demo-snapshot.sqlite');
+  if (!existsSync(location) && existsSync(snapshotPath)) {
+    copyFileSync(snapshotPath, location);
+  }
 
   return {
     type: 'sqljs',
